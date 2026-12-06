@@ -55,6 +55,8 @@ namespace tfh::config {
 
                 float amplitude{AMPLITUDE};
                 float frequency{FREQUENCY};
+
+                float textureTiling{16.0f};
             };
         }
     }
