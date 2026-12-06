@@ -14,39 +14,21 @@ namespace tfh {
         );
 
         SetTargetFPS(tfh::config::window::TARGET_FPS);
-        m_resourceManager.LoadModel("assets/models/chicken.glb");
-        const Model* chicken = &m_resourceManager.GetModel("assets/models/chicken.glb");
-
-        m_chickenTransform1.SetPosition(Vector3{0.0f, 0.5f, 0.0f});
-
-        m_chickenTransform2.SetPosition(Vector3{0.0f, 1.0f, 3.0f});
-        m_chickenTransform2.SetEulerAngles({20.0f, 30.0f, 20.0f});        
-        m_chickenTransform2.SetScale(Vector3{0.25f, 0.25f, 0.25f});
-
-        m_chickenTransform3.SetPosition(Vector3{0.0f, 3.0f, 6.0f});
-        m_chickenTransform3.SetEulerAngles(Vector3(20.0f, 50.0f , 11.0f));
-
-        m_chickenRenderCommponent1 = {
+        const Model* chicken = &m_resourceManager.LoadModel("assets/models/chicken.glb");
+        auto& chicken1 = m_world.CreateObject("Chicken1");
+        chicken1.GetTransform().SetPosition({0.0f, 0.5f, 0.0f});
+        chicken1.GetRenderComponent() = {
             .model = chicken,
             .tint = WHITE,
             .visible = true
         };
 
-        m_chickenRenderCommponent2 = {
-            .model = chicken,
-            .tint = BROWN,
-            .visible = true
-        };
-
-        m_chickenRenderCommponent3 = {
-            .model = chicken,
-            .tint = BLACK,
-            .visible = true
-        };
-    
+        m_terrain.emplace(world::TerrainConfig{});
     }
 
     Game::~Game(){
+        m_world.Clear();
+        m_terrain.reset();
         m_resourceManager.Clear();
         CloseWindow();
     }
@@ -66,11 +48,10 @@ namespace tfh {
     void Game::Render() {
         m_renderer.BeginFrame(SKYBLUE);
             m_renderer.BeginScene(m_cameraController.GetCamera());
-                DrawPlane(Vector3{ 0.0f, -0.1f, 0.0f }, Vector2{50.0f, 50.0f}, DARKGREEN);
-                DrawGrid(100,1.0f);                
-                m_renderer.Submit(m_chickenTransform1, m_chickenRenderCommponent1);
-                m_renderer.Submit(m_chickenTransform2, m_chickenRenderCommponent2);
-                m_renderer.Submit(m_chickenTransform3, m_chickenRenderCommponent3);
+                if(m_terrain && m_terrain->IsValid()){
+                    DrawModel(m_terrain->GetModel(), {0.0f, 0.0f, 0.0f}, 1.0f, DARKGREEN);
+                }
+                m_world.SubmitToRenderer(m_renderer);
                 m_renderer.Flush();
             m_renderer.EndScene();
 
