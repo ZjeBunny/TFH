@@ -55,6 +55,16 @@ namespace tfh::graphics{
                 DisableCursor();
             }
         }
+        if(IsKeyDown(KEY_UP)){
+            m_camera.position.y += 0.1f;
+        }
+        if(IsKeyDown(KEY_DOWN)){
+            m_camera.position.y -= 0.1f;
+        }
+        if(IsKeyDown(KEY_P)){
+            m_camera.position.y = 1.7f;
+        }
+        
 
         if (Vector3LengthSqr(direction) == 0.0f)
         return;
