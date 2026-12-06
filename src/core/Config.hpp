@@ -1,4 +1,5 @@
 #pragma once 
+#include <raylib.h>
 
 namespace tfh::config {
 
@@ -26,6 +27,7 @@ namespace tfh::config {
     namespace graphics {
 
     }
+    
 
     namespace player {
         inline constexpr float WALK_SPEED = 5.0f;
@@ -35,7 +37,28 @@ namespace tfh::config {
 
     namespace world {
         inline constexpr Vector3 WORLD_UP = Vector3{0.0f, 1.0f, 0.0f};
+
+        namespace terrain {
+            inline constexpr int RESOLUTION = 64;
+
+            inline constexpr float WIDTH = 100.0f;
+            inline constexpr float DEPTH = 100.0f;
+
+            inline constexpr float AMPLITUDE = 0.0f;
+            inline constexpr float FREQUENCY = 0.1f;
+
+            struct TerrainConfig {
+                int resolution{RESOLUTION};
+
+                float width{WIDTH};
+                float depth{DEPTH};
+
+                float amplitude{AMPLITUDE};
+                float frequency{FREQUENCY};
+            };
+        }
     }
+    
 
     namespace farming {
 

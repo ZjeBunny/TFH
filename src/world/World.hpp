@@ -1,0 +1,36 @@
+#pragma once
+
+#include <unordered_map>
+#include <string>
+#include <cstddef>
+
+#include "entities/GameObject.hpp"
+#include "graphics/Renderer.hpp"
+
+namespace tfh::world{
+
+    class World final {
+        public:
+            World() = default;
+
+            World(const World&) = delete;
+            World& operator=(const World&) = delete;
+
+            entities::GameObject& CreateObject(std::string name);
+            [[nodiscard]] entities::GameObject* GetObject(entities::EntityID id);
+            [[nodiscard]] const entities::GameObject* GetObject(entities::EntityID id) const;
+
+            [[nodiscard]] bool HasObject(entities::EntityID id) const;
+            bool DestroyObject(entities::EntityID id);
+
+            void SubmitToRenderer(graphics::Renderer& renderer) const;
+
+            [[nodiscard]] std::size_t GetObjectCount() const noexcept;
+            
+            void Clear() noexcept;
+
+        private:
+            entities::EntityID m_nextID{1};
+            std::unordered_map<entities::EntityID, entities::GameObject> m_objects;
+    };
+}
