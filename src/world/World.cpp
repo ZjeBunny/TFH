@@ -1,6 +1,5 @@
 #include "World.hpp"
 #include <utility>
-
 namespace tfh::world{
 
     entities::GameObject& World::CreateObject(std::string name){
@@ -40,6 +39,10 @@ namespace tfh::world{
     }
 
     void World::SubmitToRenderer(graphics::Renderer& renderer) const {
+        if(HasTerrain()){
+            renderer.Submit(m_terrainTransform, m_terrainRenderComponent);
+        }
+
         for(const auto& [id, object] : m_objects){
             if(!object.IsActive()){
                 continue;
@@ -51,9 +54,46 @@ namespace tfh::world{
 
     void World::Clear() noexcept {
         m_objects.clear();
+        DestroyTerrain();
     }
 
     std::size_t World::GetObjectCount() const noexcept {
         return m_objects.size();
+    }
+
+    void World::DestroyTerrain() noexcept{
+        m_terrainRenderComponent = {};
+        m_terrain.reset();
+    }
+
+    void World::CreateTerrain(const TerrainConfig& config){
+        DestroyTerrain();
+        m_terrain.emplace(config);
+
+        m_terrainRenderComponent = {
+            .model = &m_terrain->GetModel(),
+            .tint = DARKGREEN,
+            .visible = true
+        };
+    }
+
+    bool World::HasTerrain() const noexcept {
+        return m_terrain.has_value() && m_terrain->IsValid();
+    }
+
+    Terrain* World::GetTerrain() noexcept{
+        if(!m_terrain.has_value()){
+            return nullptr;
+        }
+
+        return &(*m_terrain);
+    }
+
+    const Terrain* World::GetTerrain() const noexcept{
+        if(!m_terrain.has_value()){
+            return nullptr;
+        }
+
+        return &(*m_terrain);
     }
 }

@@ -23,12 +23,11 @@ namespace tfh {
             .visible = true
         };
 
-        m_terrain.emplace(world::TerrainConfig{});
+        m_world.CreateTerrain(world::TerrainConfig{});
     }
 
     Game::~Game(){
         m_world.Clear();
-        m_terrain.reset();
         m_resourceManager.Clear();
         CloseWindow();
     }
@@ -48,9 +47,6 @@ namespace tfh {
     void Game::Render() {
         m_renderer.BeginFrame(SKYBLUE);
             m_renderer.BeginScene(m_cameraController.GetCamera());
-                if(m_terrain && m_terrain->IsValid()){
-                    DrawModel(m_terrain->GetModel(), {0.0f, 0.0f, 0.0f}, 1.0f, DARKGREEN);
-                }
                 m_world.SubmitToRenderer(m_renderer);
                 m_renderer.Flush();
             m_renderer.EndScene();

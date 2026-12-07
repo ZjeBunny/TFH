@@ -3,9 +3,13 @@
 #include <unordered_map>
 #include <string>
 #include <cstddef>
+#include <optional>
 
 #include "entities/GameObject.hpp"
 #include "graphics/Renderer.hpp"
+#include "Terrain.hpp"
+#include "core/Transform.hpp"
+#include "graphics/RenderComponent.hpp"
 
 namespace tfh::world{
 
@@ -29,8 +33,18 @@ namespace tfh::world{
             
             void Clear() noexcept;
 
+            void CreateTerrain(const TerrainConfig& config = {});
+            void DestroyTerrain() noexcept;
+            [[nodiscard]] bool HasTerrain() const noexcept;
+            [[nodiscard]] Terrain* GetTerrain() noexcept;
+            [[nodiscard]] const Terrain* GetTerrain() const noexcept;
+
         private:
             entities::EntityID m_nextID{1};
             std::unordered_map<entities::EntityID, entities::GameObject> m_objects;
+
+            std::optional<Terrain> m_terrain;
+            Transform m_terrainTransform{};
+            graphics::RenderComponent m_terrainRenderComponent;
     };
 }
