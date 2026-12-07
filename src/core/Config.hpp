@@ -32,7 +32,18 @@ namespace tfh::config {
     namespace player {
         inline constexpr float WALK_SPEED = 5.0f;
         inline constexpr float SPRINT_SPEED = 8.0f;
+
         inline constexpr float EYE_HEIGHT = 1.7f;
+        inline constexpr float HEIGHT = 1.8f;
+        inline constexpr float RADIUS = 0.3f;
+
+        inline constexpr float GRAVITY = 9.81f;
+        inline constexpr float JUMP_SPEED = 5.0f;
+        inline constexpr float TERMINAL_VELOCITY = 50.0f;
+
+        inline constexpr Vector3 SPAWN_POSITION{
+            0.0f, 5.0f, 0.0f
+        };
     }
 
     namespace world {
