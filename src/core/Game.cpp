@@ -16,14 +16,19 @@ namespace tfh {
         SetTargetFPS(tfh::config::window::TARGET_FPS);
         const Model* chicken = &m_resourceManager.LoadModel("assets/models/chicken.glb");
         auto& chicken1 = m_world.CreateObject("Chicken1");
-        chicken1.GetTransform().SetPosition({0.0f, 0.5f, 0.0f});
         chicken1.GetRenderComponent() = {
             .model = chicken,
             .tint = WHITE,
             .visible = true
         };
 
-        m_world.CreateTerrain(world::TerrainConfig{});
+        m_world.CreateTerrain(world::TerrainConfig{.amplitude = 5.0f});
+        const auto* terrain = m_world.GetTerrain();
+
+        const float x = 10.0f;
+        const float z = 5.0f;
+        const float y = terrain->GetHeight(x, z);
+        chicken1.GetTransform().SetPosition({x, y, z});
     }
 
     Game::~Game(){

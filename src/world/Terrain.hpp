@@ -15,9 +15,13 @@ namespace tfh::world{
             [[nodiscard]] float GetHeight(float x, float z) const noexcept;
             [[nodiscard]] const Model& GetModel() const noexcept;
             [[nodiscard]] bool IsValid() const noexcept;
+            [[nodiscard]] bool Contains(float x, float z) const noexcept;
 
         private:
             void Generate();
+
+            [[nodiscard]] float CalculateHeight(float x, float z) const noexcept;
+            [[nodiscard]] float GetVertexHeight(int x, int z) const noexcept;
             
             TerrainConfig m_config;
             Model m_model{};

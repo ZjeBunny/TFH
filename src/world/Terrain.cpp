@@ -44,10 +44,6 @@ namespace tfh::world{
         }
     }
 
-    float Terrain::GetHeight(float x, float z) const noexcept{
-        return m_config.amplitude*std::sin(x * m_config.frequency)*std::cos(z * m_config.frequency);
-    }
-
     const Model& Terrain::GetModel() const noexcept{
         return m_model;
     }
@@ -88,7 +84,7 @@ namespace tfh::world{
 
                 float posX = x * stepX - (m_config.width / 2);
                 float posZ = z * stepZ - (m_config.depth / 2);
-                float posY = GetHeight(posX, posZ);
+                float posY = CalculateHeight(posX, posZ);
 
                 mesh.vertices[index * 3]     = posX;
                 mesh.vertices[index * 3 + 1] = posY;
@@ -168,6 +164,74 @@ namespace tfh::world{
             UnloadModel(m_model);
             m_model = {};
             throw std::runtime_error("Failed to generate terrain model");
+        }
+    }
+
+    float Terrain::CalculateHeight(float x, float z) const noexcept {
+        return m_config.amplitude*std::sin(x * m_config.frequency)*std::cos(z * m_config.frequency);
+    }
+
+    float Terrain::GetVertexHeight(int x, int z) const noexcept{
+        const int stride = m_config.resolution+1;
+        const int index = z * stride + x;
+
+        return m_model.meshes[0].vertices[index * 3 + 1];
+    }
+
+    bool Terrain::Contains(float x, float z) const noexcept{
+        const float halfWidth = m_config.width / 2.0f;
+        const float halfDepth = m_config.depth / 2.0f;
+
+        return x >= -halfWidth && x <= halfWidth
+            && z >= -halfDepth && z <= halfDepth;
+    }
+
+    float Terrain::GetHeight(float x, float z) const noexcept{
+        if (!IsValid() || !std::isfinite(x) || !std::isfinite(z)) {
+            return 0.0f;
+        }
+        const int resolution = m_config.resolution;
+
+        const float stepX = m_config.width / resolution;
+        const float stepZ = m_config.depth / resolution;
+
+        const float gridX = std::clamp(
+            (x + m_config.width / 2.0f) / stepX,
+            0.0f,
+            static_cast<float>(resolution)
+        ) ;
+        const float gridZ = std::clamp(
+            (z + m_config.depth / 2.0f) / stepZ,
+            0.0f,
+            static_cast<float>(resolution)
+        );
+
+        const int cellX = std::min(
+            static_cast<int>(std::floor(gridX)),
+            resolution -1
+        );
+
+        const int cellZ = std::min(
+            static_cast<int>(std::floor(gridZ)),
+            resolution - 1
+        );
+
+        const float u = gridX - cellX;
+        const float v = gridZ - cellZ;
+
+        float A = GetVertexHeight(cellX, cellZ);
+        float B = GetVertexHeight(cellX + 1, cellZ);
+        float C = GetVertexHeight(cellX, cellZ + 1);
+        float D = GetVertexHeight(cellX + 1, cellZ + 1);
+
+        if(u >= v){
+            return (1.0f - u) * A
+                + (u - v) * B
+                + v * D;
+        }else{
+            return (1.0f - v) * A
+                + (v - u) * C
+                + u * D;
         }
     }
 }
