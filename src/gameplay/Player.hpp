@@ -20,6 +20,10 @@ namespace tfh::gameplay{
             [[nodiscard]] float GetHeight() const noexcept;
             [[nodiscard]] float GetRadius() const noexcept;
             [[nodiscard]] bool IsGrounded() const noexcept;
+
+            void Update(float deltaTime, Vector3 forward, Vector3 right) ;
+            void HandleMovement(float deltaTime, Vector3 forward, Vector3 right);
+
  
         private:
             Transform m_transform{};

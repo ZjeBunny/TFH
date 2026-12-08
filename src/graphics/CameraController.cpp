@@ -19,76 +19,13 @@ namespace tfh::graphics{
         HandleRotation(deltaTime);
     }
 
-    void CameraController::HandleMovement(float deltaTime){
+    Vector3 CameraController::GetHorizontalForward() const noexcept{
         Vector3 forward = GetForward();
-        Vector3 right = GetRight(forward);
-        Vector3 direction{};
+        forward.y = 0.0f;
 
-        if(IsKeyDown(KEY_W)){
-            direction= Vector3Add(
-                direction,
-                forward
-            );
-        }
-        if(IsKeyDown(KEY_S)){
-            direction= Vector3Subtract(
-                direction,
-                forward
-            );
-        }
-        if(IsKeyDown(KEY_D)){
-            direction= Vector3Add(
-                direction,
-                right
-            );
-        }
-        if(IsKeyDown(KEY_A)){
-            direction= Vector3Subtract(
-                direction,
-                right
-            );
-        }
-        if (IsKeyPressed(KEY_L)) {
-            if (IsCursorHidden()) {
-                EnableCursor();
-            } else {
-                DisableCursor();
-            }
-        }
-        if(IsKeyDown(KEY_UP)){
-            m_camera.position.y += 0.1f;
-        }
-        if(IsKeyDown(KEY_DOWN)){
-            m_camera.position.y -= 0.1f;
-        }
-        if(IsKeyDown(KEY_P)){
-            m_camera.position.y = 1.7f;
-        }
-        
-
-        if (Vector3LengthSqr(direction) == 0.0f)
-        return;
-
-        direction = Vector3Normalize(direction);
-        const float walkSpeed = IsKeyDown(KEY_LEFT_SHIFT) ? config::player::SPRINT_SPEED : config::player::WALK_SPEED;
-
-        const float speed = walkSpeed * deltaTime;
-        
-        
-        const Vector3 displacement = Vector3Scale(direction, speed);
-
-        m_camera.position = Vector3Add(
-            m_camera.position,
-            displacement
-        );
-
-        m_camera.target = Vector3Add(
-            m_camera.target,
-            displacement
-        );
-        
+        return Vector3Normalize(forward);
     }
-
+    
     void CameraController::HandleRotation(float deltaTime){
             Vector2 mouseDelta = GetMouseDelta();    
             m_yaw += mouseDelta.x * config::camera::MOUSE_SENSIVITY;
@@ -129,10 +66,10 @@ namespace tfh::graphics{
         return forward;
     }
 
-    Vector3 CameraController::GetRight(Vector3 forward) const noexcept{
+    Vector3 CameraController::GetRight() const noexcept{
         Vector3 right = Vector3CrossProduct(
-            forward,
-            m_camera.up
+            GetHorizontalForward(),
+            config::world::WORLD_UP
         );
         right = Vector3Normalize(right); 
 

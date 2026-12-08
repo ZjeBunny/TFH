@@ -14,14 +14,14 @@ namespace tfh::graphics{
             void SetPosition(Vector3 position) noexcept;
 
             [[nodiscard]] const Camera3D& GetCamera() const noexcept;
-
+            [[nodiscard]] Vector3 GetForward() const noexcept;
+            [[nodiscard]] Vector3 GetRight() const noexcept;
+            [[nodiscard]] Vector3 GetHorizontalForward() const noexcept;
 
         private:
             Camera3D m_camera{};
             float m_moveSpeed{};
 
-            [[nodiscard]] Vector3 GetForward() const noexcept;
-            [[nodiscard]] Vector3 GetRight(Vector3 forward) const noexcept;
             void HandleMovement(float deltaTime);
             void HandleRotation(float deltaTime);
 

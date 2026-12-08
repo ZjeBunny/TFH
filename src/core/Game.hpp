@@ -3,6 +3,7 @@
 #include "../graphics/CameraController.hpp"
 #include "../resources/ResourceManager.hpp"
 #include "../graphics/Renderer.hpp"
+#include "gameplay/Player.hpp"
 
 #include "world/World.hpp"
 
@@ -24,6 +25,8 @@ namespace tfh{
             graphics::CameraController m_cameraController;
             resources::ResourceManager m_resourceManager;
             graphics::Renderer m_renderer;
+
+            gameplay::Player m_player{};
 
             world::World m_world;
     };

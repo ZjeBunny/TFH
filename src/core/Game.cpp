@@ -47,6 +47,10 @@ namespace tfh {
 
     void Game::Update(float deltaTime){
         m_cameraController.Update(deltaTime);
+
+        m_player.Update(deltaTime, m_cameraController.GetHorizontalForward(), m_cameraController.GetRight());
+
+        m_cameraController.SetPosition(m_player.GetEyePosition());
     }
 
     void Game::Render() {
