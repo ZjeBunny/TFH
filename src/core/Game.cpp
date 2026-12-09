@@ -48,7 +48,7 @@ namespace tfh {
     void Game::Update(float deltaTime){
         m_cameraController.Update(deltaTime);
 
-        m_player.Update(deltaTime, m_cameraController.GetHorizontalForward(), m_cameraController.GetRight());
+        m_player.Update(deltaTime, m_cameraController.GetHorizontalForward(), m_cameraController.GetRight(), m_world.GetTerrain());
 
         m_cameraController.SetPosition(m_player.GetEyePosition());
     }
@@ -65,6 +65,9 @@ namespace tfh {
             DrawText(TextFormat("Objects: %zu", stats.renderedObjects), 10, 35, 20, WHITE);
             DrawText(TextFormat("Meshes: %zu", stats.renderedMeshes), 10, 60, 20, WHITE);
             DrawText(TextFormat("Triangles: %zu", stats.renderedTriangles), 10, 85, 20, WHITE);
+            DrawText(TextFormat("Position Y: %.3f", m_player.GetPosition().y),10, 110, 20, WHITE);
+            DrawText(TextFormat("Velocity Y: %.3f", m_player.GetVelocity().y),10, 135, 20, WHITE);
+            DrawText(TextFormat("Grounded: %s", m_player.IsGrounded() ? "true" : "false"),10, 160, 20, WHITE);
         
         m_renderer.EndFrame();
 

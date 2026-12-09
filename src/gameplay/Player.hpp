@@ -3,6 +3,10 @@
 #include "core/Transform.hpp"
 #include "core/Config.hpp"
 
+namespace tfh::world{
+    class Terrain;
+}
+
 namespace tfh::gameplay{
     
     class Player final{
@@ -21,20 +25,29 @@ namespace tfh::gameplay{
             [[nodiscard]] float GetRadius() const noexcept;
             [[nodiscard]] bool IsGrounded() const noexcept;
 
-            void Update(float deltaTime, Vector3 forward, Vector3 right) ;
+            void Update(float deltaTime, Vector3 forward, Vector3 right, const world::Terrain* terrain) ;
             void HandleMovement(float deltaTime, Vector3 forward, Vector3 right);
+            void ApplyGravity(float deltaTime) noexcept;
+            void IntegrateVerticalMovement(float deltaTime) noexcept;
+            void ResolveGroundCollision(const world::Terrain& terrain) noexcept;
 
- 
         private:
+            void HandleJump() noexcept;
+
             Transform m_transform{};
             Vector3 m_velocity{};
             bool m_grounded{false};
 
             float m_walkSpeed{config::player::WALK_SPEED};
             float m_sprintSpeed{config::player::SPRINT_SPEED};
+            float m_jumpSpeed{config::player::JUMP_SPEED};
 
             float m_eyeHeight{config::player::EYE_HEIGHT};
             float m_height{config::player::HEIGHT};
             float m_radius{config::player::RADIUS};
+
+            float m_gravity{config::player::GRAVITY};
+            float m_terminalVelocity{config::player::TERMINAL_VELOCITY};
+            float m_groundSnapDistance{config::player::GROUND_SNAP_DISTANCE};
     };
 } 

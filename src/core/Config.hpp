@@ -40,6 +40,7 @@ namespace tfh::config {
         inline constexpr float GRAVITY = 9.81f;
         inline constexpr float JUMP_SPEED = 5.0f;
         inline constexpr float TERMINAL_VELOCITY = 50.0f;
+        inline constexpr float GROUND_SNAP_DISTANCE = 0.2f;
 
         inline constexpr Vector3 SPAWN_POSITION{
             0.0f, 5.0f, 0.0f

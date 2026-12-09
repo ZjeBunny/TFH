@@ -15,8 +15,15 @@ namespace tfh::graphics{
     {}
 
     void CameraController::Update(float deltaTime){
-        HandleMovement(deltaTime);
         HandleRotation(deltaTime);
+        
+        if(IsKeyDown(KEY_L)){
+            if(IsCursorHidden()){
+                EnableCursor();
+            }else{
+                DisableCursor();
+            }
+        }
     }
 
     Vector3 CameraController::GetHorizontalForward() const noexcept{
@@ -61,7 +68,6 @@ namespace tfh::graphics{
             m_camera.target,
             m_camera.position
         );
-        forward.y = 0.0f;
         forward = Vector3Normalize(forward);
         return forward;
     }
@@ -74,5 +80,12 @@ namespace tfh::graphics{
         right = Vector3Normalize(right); 
 
         return right;
+    }
+
+    void CameraController::SetPosition(Vector3 position) noexcept{
+        Vector3 forward = GetForward();
+
+        m_camera.position = position;
+        m_camera.target = Vector3Add(position, forward);
     }
 }

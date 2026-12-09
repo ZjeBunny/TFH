@@ -22,7 +22,6 @@ namespace tfh::graphics{
             Camera3D m_camera{};
             float m_moveSpeed{};
 
-            void HandleMovement(float deltaTime);
             void HandleRotation(float deltaTime);
 
             float m_yaw = 0.0f;
