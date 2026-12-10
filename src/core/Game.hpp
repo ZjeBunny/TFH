@@ -25,6 +25,7 @@ namespace tfh{
             graphics::CameraController m_cameraController;
             resources::ResourceManager m_resourceManager;
             graphics::Renderer m_renderer;
+            bool m_showDebugColliders{false};
 
             gameplay::Player m_player{};
 

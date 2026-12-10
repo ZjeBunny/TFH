@@ -38,6 +38,7 @@ namespace tfh::world{
             [[nodiscard]] bool HasTerrain() const noexcept;
             [[nodiscard]] Terrain* GetTerrain() noexcept;
             [[nodiscard]] const Terrain* GetTerrain() const noexcept;
+            void DrawDebugColliders() const;
 
         private:
             entities::EntityID m_nextID{1};

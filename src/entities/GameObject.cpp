@@ -42,4 +42,21 @@ namespace tfh::entities{
     bool GameObject::IsActive() const noexcept {
         return m_active;
     }
+
+    physics::ColliderComponent& GameObject::GetColliderComponent() noexcept {
+        return m_colliderComponent;
+    }
+
+    const physics::ColliderComponent& GameObject::GetColliderComponent() const noexcept{
+        return m_colliderComponent;
+    }
+
+    bool GameObject::HasCollider() const noexcept{
+        return m_colliderComponent.enabled
+        && m_colliderComponent.IsValid();
+    }
+
+    BoundingBox GameObject::GetWorldBounds() const noexcept{
+        return m_colliderComponent.GetWorldBounds(m_transform);
+    }
 }

@@ -4,6 +4,7 @@
 #include "EntityID.hpp"
 #include "core/Transform.hpp"
 #include "graphics/RenderComponent.hpp"
+#include "physics/ColliderComponent.hpp"
 
 namespace tfh::entities{
 
@@ -20,6 +21,10 @@ namespace tfh::entities{
             [[nodiscard]] const graphics::RenderComponent& GetRenderComponent() const noexcept;
             void SetActive(bool active) noexcept;
             [[nodiscard]] bool IsActive() const noexcept;
+            [[nodiscard]] physics::ColliderComponent& GetColliderComponent() noexcept;
+            [[nodiscard]] const physics::ColliderComponent& GetColliderComponent() const noexcept;
+            [[nodiscard]] bool HasCollider() const noexcept;
+            [[nodiscard]] BoundingBox GetWorldBounds() const noexcept;
 
         private:
             EntityID m_id;
@@ -27,7 +32,7 @@ namespace tfh::entities{
 
             Transform m_transform{};
             graphics::RenderComponent m_renderComponent{};
-
             bool m_active{true};
+            physics::ColliderComponent m_colliderComponent{};
     };
 }

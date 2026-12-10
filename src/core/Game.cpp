@@ -29,6 +29,11 @@ namespace tfh {
         const float z = 5.0f;
         const float y = terrain->GetHeight(x, z);
         chicken1.GetTransform().SetPosition({x, y, z});
+        auto& collider = chicken1.GetColliderComponent();
+
+        collider.localBounds = GetModelBoundingBox(*chicken);
+        collider.enabled = true;
+        collider.isTrigger = false;
     }
 
     Game::~Game(){
@@ -46,6 +51,9 @@ namespace tfh {
     }
 
     void Game::Update(float deltaTime){
+        if(IsKeyPressed(KEY_F3)){
+            m_showDebugColliders = !m_showDebugColliders;
+        }
         m_cameraController.Update(deltaTime);
 
         m_player.Update(deltaTime, m_cameraController.GetHorizontalForward(), m_cameraController.GetRight(), m_world.GetTerrain());
@@ -58,6 +66,9 @@ namespace tfh {
             m_renderer.BeginScene(m_cameraController.GetCamera());
                 m_world.SubmitToRenderer(m_renderer);
                 m_renderer.Flush();
+                if(m_showDebugColliders){
+                    m_world.DrawDebugColliders();
+                }
             m_renderer.EndScene();
 
             const auto& stats = m_renderer.GetStats();

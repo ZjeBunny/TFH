@@ -1,5 +1,7 @@
 #include "World.hpp"
 #include <utility>
+#include "physics/AABB.hpp"
+#include "physics/ColliderComponent.hpp"
 namespace tfh::world{
 
     entities::GameObject& World::CreateObject(std::string name){
@@ -95,5 +97,21 @@ namespace tfh::world{
         }
 
         return &(*m_terrain);
+    }
+
+    void World::DrawDebugColliders() const{
+        for(auto& [id, object] : m_objects){
+            if(!object.IsActive()) continue;
+            if(!object.HasCollider()) continue;
+
+            const BoundingBox bounds = object.GetWorldBounds();
+
+            if(!physics::aabb::HasVolume(bounds)) continue;
+            
+            const auto& colliderComponent = object.GetColliderComponent();
+            const Color color = colliderComponent.isTrigger ? YELLOW : GREEN;
+
+            DrawBoundingBox(bounds, color);
+        }   
     }
 }
