@@ -49,7 +49,7 @@ namespace tfh::config {
 
     namespace world {
         inline constexpr Vector3 WORLD_UP = Vector3{0.0f, 1.0f, 0.0f};
-
+        inline constexpr float KILL_PLANE_Y = -50.0f;
         namespace terrain {
             inline constexpr int RESOLUTION = 64;
 

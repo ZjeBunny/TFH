@@ -10,6 +10,7 @@
 #include "Terrain.hpp"
 #include "core/Transform.hpp"
 #include "graphics/RenderComponent.hpp"
+#include "physics/VerticalCollisionResult.hpp"
 
 namespace tfh::world{
 
@@ -40,6 +41,9 @@ namespace tfh::world{
             [[nodiscard]] const Terrain* GetTerrain() const noexcept;
             void DrawDebugColliders() const;
             [[nodiscard]] bool CheckCollision(const BoundingBox& bounds) const noexcept;
+
+            [[nodiscard]] physics::VerticalCollisionResult ResolveVerticalMovement(const BoundingBox& bounds, float deltaY)const noexcept;
+            [[nodiscard]] bool IsWithinBounds(const BoundingBox& bounds) const noexcept;
 
         private:
             entities::EntityID m_nextID{1};

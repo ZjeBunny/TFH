@@ -16,6 +16,8 @@ namespace tfh::world{
             [[nodiscard]] const Model& GetModel() const noexcept;
             [[nodiscard]] bool IsValid() const noexcept;
             [[nodiscard]] bool Contains(float x, float z) const noexcept;
+            [[nodiscard]] float GetWidth() const noexcept;
+            [[nodiscard]] float GetDepth() const noexcept;
 
         private:
             void Generate();

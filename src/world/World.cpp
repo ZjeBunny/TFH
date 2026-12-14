@@ -2,6 +2,7 @@
 #include <utility>
 #include "physics/AABB.hpp"
 #include "physics/ColliderComponent.hpp"
+#include <cmath>
 namespace tfh::world{
 
     entities::GameObject& World::CreateObject(std::string name){
@@ -133,5 +134,63 @@ namespace tfh::world{
        }
         return false;
 
+    }
+
+    physics::VerticalCollisionResult World::ResolveVerticalMovement(const BoundingBox& bounds, float deltaY) const noexcept{
+        if(!physics::aabb::HasVolume(bounds) || !std::isfinite(deltaY)){
+            return {};
+        }
+        
+        physics::VerticalCollisionResult result{
+            .allowedDeltaY = deltaY,
+            .hitFloor = false,
+            .hitCeiling = false
+        };
+
+        for(const auto& [id, object] : m_objects){
+            if(!object.IsActive()) continue;
+            if(!object.HasCollider()) continue;
+            if(object.GetColliderComponent().isTrigger) continue;
+
+            const BoundingBox objectBounds = object.GetWorldBounds();
+
+            if(!physics::aabb::HasVolume(objectBounds)) continue;
+            if(!physics::aabb::IntersectsXZ(objectBounds, bounds)) continue; 
+            if(deltaY < 0.0f){ // Going down
+                const float distance = objectBounds.max.y - bounds.min.y;
+                if(distance <= 0.0f && distance >= result.allowedDeltaY){
+                    result.allowedDeltaY = distance;
+                    result.hitFloor = true;
+                }
+            }else if(deltaY > 0.0f){ // Going up
+                const float distance = objectBounds.min.y - bounds.max.y;
+                if (distance >= 0.0f && distance <= result.allowedDeltaY){
+                    result.allowedDeltaY = distance;
+                    result.hitCeiling = true;
+                }
+            }
+        }
+
+        return result;
+    }
+
+    bool World::IsWithinBounds(const BoundingBox& bounds) const noexcept {
+        if(!physics::aabb::HasVolume(bounds))
+            return false;
+        
+
+        const auto* terrain = GetTerrain();
+
+        if(terrain == nullptr || !terrain->IsValid())
+            return true;
+        
+
+        const float halfWidth = terrain->GetWidth() * 0.5f;
+        const float halfDepth = terrain->GetDepth() * 0.5f;
+
+        return bounds.min.x >= -halfWidth
+            && bounds.max.x <= halfWidth
+            && bounds.min.z >= -halfDepth
+            && bounds.max.z <= halfDepth;
     }
 }

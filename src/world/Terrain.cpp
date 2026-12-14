@@ -234,4 +234,12 @@ namespace tfh::world{
                 + u * D;
         }
     }
+
+    float Terrain::GetWidth() const noexcept{
+        return m_config.width;
+    }
+
+    float Terrain::GetDepth() const noexcept{
+        return m_config.depth;
+    }
 }

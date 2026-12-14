@@ -1,7 +1,7 @@
 #include "Game.hpp"
 #include "Config.hpp"
 #include <cassert>
-
+#include <cmath>
 namespace tfh {
 
     Game::Game() {
@@ -52,12 +52,12 @@ namespace tfh {
 
     void Game::Update(float deltaTime){
         if(IsKeyPressed(KEY_F3)){
-            m_showDebugColliders = !m_showDebugColliders;
+            m_showDebug = !m_showDebug;
         }
         m_cameraController.Update(deltaTime);
 
         m_player.Update(deltaTime, m_cameraController.GetHorizontalForward(), m_cameraController.GetRight(), m_world);
-        m_playerColliding = m_world.CheckCollision(m_player.GetBounds());
+        m_playerColliding = m_showDebug && m_world.CheckCollision(m_player.GetBounds());
 
         m_cameraController.SetPosition(m_player.GetEyePosition());
     }
@@ -67,24 +67,80 @@ namespace tfh {
             m_renderer.BeginScene(m_cameraController.GetCamera());
                 m_world.SubmitToRenderer(m_renderer);
                 m_renderer.Flush();
-                if(m_showDebugColliders){
+                if(m_showDebug){
                     m_world.DrawDebugColliders();
 
                     DrawBoundingBox(m_player.GetBounds(), m_playerColliding ? RED : BLUE);
                 }
             m_renderer.EndScene();
-
-            const auto& stats = m_renderer.GetStats();
-            DrawFPS(10, 10);
-            DrawText(TextFormat("Objects: %zu", stats.renderedObjects), 10, 35, 20, WHITE);
-            DrawText(TextFormat("Meshes: %zu", stats.renderedMeshes), 10, 60, 20, WHITE);
-            DrawText(TextFormat("Triangles: %zu", stats.renderedTriangles), 10, 85, 20, WHITE);
-            DrawText(TextFormat("Position Y: %.3f", m_player.GetPosition().y),10, 110, 20, WHITE);
-            DrawText(TextFormat("Velocity Y: %.3f", m_player.GetVelocity().y),10, 135, 20, WHITE);
-            DrawText(TextFormat("Grounded: %s", m_player.IsGrounded() ? "true" : "false"),10, 160, 20, WHITE);
-            DrawText(TextFormat("Collision: %s", m_playerColliding ? "true" : "false"), 10, 185, 20, m_playerColliding ? RED : BLUE);
-        
+            if(m_showDebug){
+                DrawDebugHUD();
+            }
         m_renderer.EndFrame();
 
     }
+
+    void Game::DrawDebugHUD() const {
+    const auto& stats = m_renderer.GetStats();
+
+    const Vector3 position = m_player.GetPosition();
+    const Vector3 velocity = m_player.GetVelocity();
+
+    const float speed = std::sqrt(
+        velocity.x * velocity.x +
+        velocity.z * velocity.z
+    );
+
+    constexpr int x = 10;
+    constexpr int fontSize = 20;
+    constexpr int spacing = 25;
+
+    int y = 10;
+
+    DrawFPS(x, y);
+    y += spacing;
+
+    DrawText(TextFormat("Objects: %zu", stats.renderedObjects),
+        x, y, fontSize, WHITE);
+    y += spacing;
+
+    DrawText(TextFormat("Meshes: %zu", stats.renderedMeshes),
+        x, y, fontSize, WHITE);
+    y += spacing;
+
+    DrawText(TextFormat("Triangles: %zu", stats.renderedTriangles),
+        x, y, fontSize, WHITE);
+    y += spacing;
+
+    DrawText(TextFormat("Position: %.3f %.3f %.3f",
+        position.x, position.y, position.z),
+        x, y, fontSize, WHITE);
+    y += spacing;
+
+    DrawText(TextFormat("Velocity: %.3f %.3f %.3f",
+        velocity.x, velocity.y, velocity.z),
+        x, y, fontSize, WHITE);
+    y += spacing;
+
+    DrawText(TextFormat("Speed: %.3f m/s", speed),
+        x, y, fontSize, WHITE);
+    y += spacing;
+
+    DrawText(TextFormat("Grounded: %s",
+        m_player.IsGrounded() ? "true" : "false"),
+        x, y, fontSize, m_player.IsGrounded() ? GREEN : RED);
+    y += spacing;
+
+    DrawText(TextFormat("Collision: %s",
+        m_playerColliding ? "true" : "false"),
+        x, y, fontSize, m_playerColliding ? RED : GREEN);
+    y += spacing;
+
+    DrawText(TextFormat("Frame time: %.2f ms",
+        GetFrameTime() * 1000.0f),
+        x, y, fontSize, WHITE);
+    y += spacing;
+
+    DrawText("F3 - Debug Info", x, y, fontSize, GRAY);
+}
 }

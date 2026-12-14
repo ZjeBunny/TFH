@@ -40,8 +40,7 @@ namespace tfh::physics::aabb{
     }
 
     bool Intersects(const BoundingBox& a, const BoundingBox& b) noexcept{
-        return a.min.x < b.max.x && a.max.x > b.min.x 
-        && a.min.z < b.max.z && a.max.z > b.min.z
+        return IntersectsXZ(a, b)
         && a.min.y < b.max.y && a.max.y > b.min.y;
     }
 
@@ -82,5 +81,10 @@ namespace tfh::physics::aabb{
             && size.x > 0.0f
             && size.y > 0.0f
             && size.z > 0.0f;
+    }
+
+    bool IntersectsXZ(const BoundingBox& a, const BoundingBox& b) noexcept{
+        return a.min.x < b.max.x && a.max.x > b.min.x 
+        && a.min.z < b.max.z && a.max.z > b.min.z;
     }
 }  

@@ -31,9 +31,10 @@ namespace tfh::gameplay{
             void Update(float deltaTime, Vector3 forward, Vector3 right, const world::World& world) ;
             void HandleMovement(Vector3 forward, Vector3 right);
             void ApplyGravity(float deltaTime) noexcept;
-            void IntegrateVerticalMovement(float deltaTime) noexcept;
+            bool IntegrateVerticalMovement(float deltaTime, const world::World& world) noexcept;
             void IntegrateHorizontalMovement(float deltaTime, const world::World& world) noexcept;
             void ResolveGroundCollision(const world::Terrain& terrain) noexcept;
+            void Respawn() noexcept;
 
         private:
             void HandleJump() noexcept;

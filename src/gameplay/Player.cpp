@@ -43,8 +43,11 @@ namespace tfh::gameplay{
         return m_grounded;
     }
 
-    void Player::Update(float deltaTime, Vector3 forward, Vector3 rifght, const world::World& world){
-        HandleMovement(forward, rifght);
+    void Player::Update(float deltaTime, Vector3 forward, Vector3 right, const world::World& world){
+        if(!std::isfinite(deltaTime) || deltaTime <= 0.0f){
+            return;
+        }
+        HandleMovement(forward, right);
 
         IntegrateHorizontalMovement(deltaTime, world);
 
@@ -52,13 +55,26 @@ namespace tfh::gameplay{
 
         ApplyGravity(deltaTime);
 
-        IntegrateVerticalMovement(deltaTime);
+        const bool wasGrounded = m_grounded;
+
+        const bool groundedOnObject = IntegrateVerticalMovement(deltaTime, world);
+
+        m_grounded = wasGrounded;
 
         const auto* terrain = world.GetTerrain();
         if(terrain != nullptr){
             ResolveGroundCollision(*terrain);
         }else{
             m_grounded = false;
+        }
+
+        m_grounded = m_grounded || groundedOnObject;
+
+        const Vector3 position = GetPosition();
+
+        if(!std::isfinite(position.x) || !std::isfinite(position.y) || !std::isfinite(position.z) 
+        || position.y < config::world::KILL_PLANE_Y){
+            Respawn();
         }
     }
 
@@ -113,7 +129,8 @@ namespace tfh::gameplay{
             m_velocity.z = 0.0f;
             return;
         }
-
+        direction.y = 0.0f;
+        direction = Vector3Normalize(direction);
         const float speed = IsKeyDown(KEY_LEFT_SHIFT) ? m_sprintSpeed : m_walkSpeed;
         m_velocity.x = direction.x * speed;
         m_velocity.z = direction.z * speed;
@@ -124,33 +141,53 @@ namespace tfh::gameplay{
         m_velocity.y = std::max(m_velocity.y, -m_terminalVelocity);
     }
 
-    void Player::IntegrateVerticalMovement(float deltaTime) noexcept{
-        float displacementY = m_velocity.y * deltaTime;
+    bool Player::IntegrateVerticalMovement(float deltaTime, const world::World& world) noexcept{
+        float deltaY = m_velocity.y * deltaTime;
 
-        Vector3 displacement = {0.0f, displacementY, 0.0f};
+        physics::VerticalCollisionResult result = world.ResolveVerticalMovement(GetBounds(), deltaY);
 
-        m_transform.Translate(displacement);
+        m_transform.Translate({0.0f, result.allowedDeltaY, 0.0f});
+
+        if(result.hitFloor || result.hitCeiling){
+            m_velocity.y = 0.0f;
+        }
+
+        return result.hitFloor;
     }
 
     void Player::IntegrateHorizontalMovement(float deltaTime, const world::World& world) noexcept{
-        Vector3 displacement {
-            .x = m_velocity.x * deltaTime,
-            .y = 0,
-            .z = m_velocity.z * deltaTime
-        };
-
         Vector3 playerPosition = m_transform.GetPosition();
 
-        Vector3 potentialPosition = Vector3Add(playerPosition, displacement);
-        BoundingBox potenitialBounds = GetBoundsAt(potentialPosition);
+        const float deltaX = m_velocity.x * deltaTime;
+        const float deltaZ = m_velocity.z * deltaTime;
 
-        if(world.CheckCollision(potenitialBounds)){
-            m_velocity.x = 0;
-            m_velocity.z = 0;
-            return;
+        if(deltaX != 0.0f){
+            Vector3 candidate = playerPosition;
+            candidate.x += deltaX;
+
+            BoundingBox candidateBounds = GetBoundsAt(candidate);
+
+            if(!world.IsWithinBounds(candidateBounds) || world.CheckCollision(candidateBounds)){
+                m_velocity.x = 0;
+            }else{
+                playerPosition = candidate;
+            }
         }
 
-        m_transform.SetPosition(potentialPosition);
+        if(deltaZ != 0.0f){
+            Vector3 candidate = playerPosition;
+            candidate.z += deltaZ;
+
+            BoundingBox candidateBounds = GetBoundsAt(candidate);
+
+            if(!world.IsWithinBounds(candidateBounds) || world.CheckCollision(candidateBounds)){
+                m_velocity.z = 0;
+            }else{
+                playerPosition = candidate;
+            }
+        }
+
+        m_transform.SetPosition(playerPosition);
     }
 
     void Player::HandleJump() noexcept{
@@ -180,5 +217,11 @@ namespace tfh::gameplay{
 
     BoundingBox Player::GetBounds() const noexcept{
         return GetBoundsAt(m_transform.GetPosition());
+    }
+
+    void Player::Respawn() noexcept{
+        m_transform.SetPosition(config::player::SPAWN_POSITION);
+        m_velocity = {0.0f, 0.0f, 0.0f};
+        m_grounded = false;
     }
 } 

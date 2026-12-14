@@ -12,4 +12,6 @@ namespace tfh::physics::aabb{
     [[nodiscard]] bool Intersects(const BoundingBox& a, const BoundingBox& b) noexcept;
     [[nodiscard]] BoundingBox Transform(const BoundingBox& bounds, const Matrix& matrix) noexcept;
     [[nodiscard]] bool HasVolume(const BoundingBox& bounds) noexcept;
+    [[nodiscard]] bool IntersectsXZ(const BoundingBox& a, const BoundingBox& b) noexcept;
+
 }
