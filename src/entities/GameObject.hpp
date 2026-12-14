@@ -5,6 +5,7 @@
 #include "core/Transform.hpp"
 #include "graphics/RenderComponent.hpp"
 #include "physics/ColliderComponent.hpp"
+#include "gameplay/interaction/InteractionComponent.hpp"
 
 namespace tfh::entities{
 
@@ -25,14 +26,18 @@ namespace tfh::entities{
             [[nodiscard]] const physics::ColliderComponent& GetColliderComponent() const noexcept;
             [[nodiscard]] bool HasCollider() const noexcept;
             [[nodiscard]] BoundingBox GetWorldBounds() const noexcept;
+            [[nodiscard]] gameplay::interaction::InteractionComponent& GetInteractionComponent() noexcept;
+            [[nodiscard]] const gameplay::interaction::InteractionComponent& GetInteractionComponent() const noexcept;
+            [[nodiscard]] bool HasInteraction() const noexcept;
 
         private:
             EntityID m_id;
             std::string m_name;
+            bool m_active{true};
 
             Transform m_transform{};
             graphics::RenderComponent m_renderComponent{};
-            bool m_active{true};
             physics::ColliderComponent m_colliderComponent{};
+            gameplay::interaction::InteractionComponent m_interactionComponent{};
     };
 }

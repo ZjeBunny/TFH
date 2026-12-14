@@ -35,6 +35,26 @@ namespace tfh {
         collider.localBounds = GetModelBoundingBox(*chicken);
         collider.enabled = true;
         collider.isTrigger = false;
+
+        auto& interaction = chicken1.GetInteractionComponent();
+        interaction.enabled = true;
+        interaction.prompt = "Inspect Chicken";
+        interaction.type = gameplay::interaction::InteractionType::Inspect;
+
+        const Model* henHouse = &m_resourceManager.LoadModel("assets/models/hen_house.glb");
+        auto& henHouse1 = m_world.CreateObject("HenHouse1");
+
+        henHouse1.GetRenderComponent() = {
+            .model = henHouse,
+            .tint = WHITE,
+            .visible = true
+        };
+        henHouse1.GetTransform().SetPosition(Vector3{40.0f, terrain->GetHeight(20.0f, 20.0f), 40.0f});
+        auto& henHouseCollider = henHouse1.GetColliderComponent();
+        henHouseCollider.enabled = true;
+        henHouseCollider.localBounds = GetModelBoundingBox(*henHouse);
+        henHouseCollider.isTrigger = false;
+
     }
 
     Game::~Game(){
@@ -187,9 +207,21 @@ namespace tfh {
                 );
                 y += spacing;
             }
+            if(object->HasInteraction()){
+                const auto& interaction =
+                    object->GetInteractionComponent();
+
+                DrawText(
+                    interaction.prompt.c_str(),
+                    x, y, fontSize, GREEN
+                );
+
+                y += spacing;
+            }
         }else{
             DrawText("Target: None", x, y, fontSize, GRAY);
             y += spacing;
         }
+        
     }
 }

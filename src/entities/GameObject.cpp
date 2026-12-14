@@ -59,4 +59,16 @@ namespace tfh::entities{
     BoundingBox GameObject::GetWorldBounds() const noexcept{
         return m_colliderComponent.GetWorldBounds(m_transform);
     }
+
+    gameplay::interaction::InteractionComponent& GameObject::GetInteractionComponent() noexcept{
+        return m_interactionComponent;
+    }
+    
+    const gameplay::interaction::InteractionComponent& GameObject::GetInteractionComponent()const noexcept{
+        return m_interactionComponent;
+    }
+
+    bool GameObject::HasInteraction() const noexcept{
+        return m_interactionComponent.IsValid() && m_interactionComponent.enabled;
+    }
 }

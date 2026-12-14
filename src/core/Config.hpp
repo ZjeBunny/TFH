@@ -92,5 +92,6 @@ namespace tfh::config {
 
     namespace interaction {
         inline constexpr float MAX_DISTANCE = 3.0f;
+        inline constexpr int INTERACT_KEY = KEY_E;
     }
 }
