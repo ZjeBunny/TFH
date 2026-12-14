@@ -17,6 +17,7 @@ namespace tfh::graphics{
             [[nodiscard]] Vector3 GetForward() const noexcept;
             [[nodiscard]] Vector3 GetRight() const noexcept;
             [[nodiscard]] Vector3 GetHorizontalForward() const noexcept;
+            [[nodiscard]] Ray GetRay() const noexcept;
 
         private:
             Camera3D m_camera{};

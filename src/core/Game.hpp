@@ -32,5 +32,6 @@ namespace tfh{
 
             world::World m_world;
             bool m_playerColliding{false};
+            std::optional<physics::RaycastHit> m_raycastHit{};
     };
 }

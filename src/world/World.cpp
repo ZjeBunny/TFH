@@ -3,6 +3,7 @@
 #include "physics/AABB.hpp"
 #include "physics/ColliderComponent.hpp"
 #include <cmath>
+#include <raymath.h>
 namespace tfh::world{
 
     entities::GameObject& World::CreateObject(std::string name){
@@ -192,5 +193,50 @@ namespace tfh::world{
             && bounds.max.x <= halfWidth
             && bounds.min.z >= -halfDepth
             && bounds.max.z <= halfDepth;
+    }
+
+    std::optional<physics::RaycastHit> World::Raycast(const Ray& ray, float maxDistance)const noexcept{
+        const float directionLengthSqr = Vector3LengthSqr(ray.direction);
+        if(!std::isfinite(maxDistance) || maxDistance <= 0.0f
+            || !std::isfinite(ray.position.x)
+            || !std::isfinite(ray.position.y)
+            || !std::isfinite(ray.position.z)
+            || !std::isfinite(ray.direction.x)
+            || !std::isfinite(ray.direction.y)
+            || !std::isfinite(ray.direction.z)
+            || !std::isfinite(directionLengthSqr)
+            || directionLengthSqr <= 0.0f)
+            return std::nullopt;
+                
+        std::optional<physics::RaycastHit> closestHit;
+        float closestDistance = maxDistance;
+        Ray normalizeRay = {
+                .position = ray.position,
+                .direction = Vector3Normalize(ray.direction)
+        };
+        for(const auto& [id, object] : m_objects){
+            if(!object.IsActive()) continue;
+            if(!object.HasCollider()) continue;
+            if(object.GetColliderComponent().isTrigger) continue;
+
+            const BoundingBox objectBounds = object.GetWorldBounds();
+
+            if(!physics::aabb::HasVolume(objectBounds)) continue;
+
+            RayCollision collision = GetRayCollisionBox(normalizeRay, objectBounds);
+            
+            if(!collision.hit || !std::isfinite(collision.distance) || collision.distance < 0.0f 
+            || collision.distance > closestDistance)
+                continue;
+
+            closestDistance = collision.distance;
+            closestHit = {
+                .entityID = object.GetID(),
+                .distance = collision.distance,
+                .point = collision.point,
+                .normal = collision.normal
+            };
+        }
+        return closestHit;
     }
 }

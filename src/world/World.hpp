@@ -11,6 +11,7 @@
 #include "core/Transform.hpp"
 #include "graphics/RenderComponent.hpp"
 #include "physics/VerticalCollisionResult.hpp"
+#include "physics/RaycastHit.hpp"
 
 namespace tfh::world{
 
@@ -44,7 +45,8 @@ namespace tfh::world{
 
             [[nodiscard]] physics::VerticalCollisionResult ResolveVerticalMovement(const BoundingBox& bounds, float deltaY)const noexcept;
             [[nodiscard]] bool IsWithinBounds(const BoundingBox& bounds) const noexcept;
-
+            [[nodiscard]] std::optional<physics::RaycastHit> Raycast(const Ray& ray, float maxDistance)const noexcept;
+        
         private:
             entities::EntityID m_nextID{1};
             std::unordered_map<entities::EntityID, entities::GameObject> m_objects;

@@ -89,4 +89,8 @@ namespace tfh::config {
     namespace gameplay{
         
     }
+
+    namespace interaction {
+        inline constexpr float MAX_DISTANCE = 3.0f;
+    }
 }

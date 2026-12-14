@@ -88,4 +88,11 @@ namespace tfh::graphics{
         m_camera.position = position;
         m_camera.target = Vector3Add(position, forward);
     }
+
+    Ray CameraController::GetRay() const noexcept{
+        return Ray{
+            .position = m_camera.position,
+            .direction = GetForward()
+        };
+    }
 }
