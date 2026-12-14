@@ -114,4 +114,24 @@ namespace tfh::world{
             DrawBoundingBox(bounds, color);
         }   
     }
+
+    bool World::CheckCollision(const BoundingBox& bounds) const noexcept {
+       if(!physics::aabb::HasVolume(bounds)) return false;
+
+       for(const auto& [id, object] : m_objects){
+            if(!object.IsActive()) continue;
+            if(!object.HasCollider()) continue;
+            if(object.GetColliderComponent().isTrigger) continue;
+
+            const BoundingBox objectBounds = object.GetWorldBounds();
+
+            if(!physics::aabb::HasVolume(objectBounds)) continue;
+
+            if(physics::aabb::Intersects(bounds, objectBounds)) 
+                return true;
+
+       }
+        return false;
+
+    }
 }

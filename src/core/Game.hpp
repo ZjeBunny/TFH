@@ -30,5 +30,6 @@ namespace tfh{
             gameplay::Player m_player{};
 
             world::World m_world;
+            bool m_playerColliding{false};
     };
 }

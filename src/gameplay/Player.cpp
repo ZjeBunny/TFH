@@ -1,7 +1,9 @@
 #include "Player.hpp"
 #include <raymath.h>
+#include "world/World.hpp"
 #include "world/Terrain.hpp"
 #include <algorithm>
+#include "physics/AABB.hpp"
 
 namespace tfh::gameplay{
     Player::Player() : Player(config::player::SPAWN_POSITION){}
@@ -41,8 +43,10 @@ namespace tfh::gameplay{
         return m_grounded;
     }
 
-    void Player::Update(float deltaTime, Vector3 forward, Vector3 rifght, const world::Terrain* terrain){
-        HandleMovement(deltaTime, forward, rifght);
+    void Player::Update(float deltaTime, Vector3 forward, Vector3 rifght, const world::World& world){
+        HandleMovement(forward, rifght);
+
+        IntegrateHorizontalMovement(deltaTime, world);
 
         HandleJump();
 
@@ -50,6 +54,7 @@ namespace tfh::gameplay{
 
         IntegrateVerticalMovement(deltaTime);
 
+        const auto* terrain = world.GetTerrain();
         if(terrain != nullptr){
             ResolveGroundCollision(*terrain);
         }else{
@@ -87,7 +92,7 @@ namespace tfh::gameplay{
         }
     }
 
-    void Player::HandleMovement(float deltaTime, Vector3 forward, Vector3 right){
+    void Player::HandleMovement(Vector3 forward, Vector3 right){
         Vector3 direction{};
 
         if(IsKeyDown(KEY_W)){
@@ -112,10 +117,6 @@ namespace tfh::gameplay{
         const float speed = IsKeyDown(KEY_LEFT_SHIFT) ? m_sprintSpeed : m_walkSpeed;
         m_velocity.x = direction.x * speed;
         m_velocity.z = direction.z * speed;
-
-        const Vector3 displacement{m_velocity.x * deltaTime,0.0f, m_velocity.z * deltaTime};
-
-        m_transform.Translate(displacement);
     }
 
     void Player::ApplyGravity(float deltaTime) noexcept{
@@ -131,10 +132,53 @@ namespace tfh::gameplay{
         m_transform.Translate(displacement);
     }
 
+    void Player::IntegrateHorizontalMovement(float deltaTime, const world::World& world) noexcept{
+        Vector3 displacement {
+            .x = m_velocity.x * deltaTime,
+            .y = 0,
+            .z = m_velocity.z * deltaTime
+        };
+
+        Vector3 playerPosition = m_transform.GetPosition();
+
+        Vector3 potentialPosition = Vector3Add(playerPosition, displacement);
+        BoundingBox potenitialBounds = GetBoundsAt(potentialPosition);
+
+        if(world.CheckCollision(potenitialBounds)){
+            m_velocity.x = 0;
+            m_velocity.z = 0;
+            return;
+        }
+
+        m_transform.SetPosition(potentialPosition);
+    }
+
     void Player::HandleJump() noexcept{
         if(IsKeyPressed(KEY_SPACE) && m_grounded){
             m_velocity.y = m_jumpSpeed;
             m_grounded = false;
         }
+    }
+
+    BoundingBox Player::GetBoundsAt(Vector3 position) const noexcept{
+        float radius{m_radius}, height{m_height};
+
+        Vector3 min {
+            .x = position.x - radius,
+            .y = position.y,
+            .z = position.z - radius
+        };
+
+        Vector3 max {
+            .x = position.x + radius,
+            .y = position.y + height,
+            .z = position.z + radius
+        };
+
+        return BoundingBox{min, max};
+    }
+
+    BoundingBox Player::GetBounds() const noexcept{
+        return GetBoundsAt(m_transform.GetPosition());
     }
 } 

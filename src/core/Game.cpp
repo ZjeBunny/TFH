@@ -14,21 +14,21 @@ namespace tfh {
         );
 
         SetTargetFPS(tfh::config::window::TARGET_FPS);
-        const Model* chicken = &m_resourceManager.LoadModel("assets/models/chicken.glb");
+        const Model* chicken = &m_resourceManager.LoadModel("assets/models/hen.glb");
         auto& chicken1 = m_world.CreateObject("Chicken1");
         chicken1.GetRenderComponent() = {
             .model = chicken,
             .tint = WHITE,
             .visible = true
         };
-
-        m_world.CreateTerrain(world::TerrainConfig{.amplitude = 5.0f});
+        m_world.CreateTerrain(world::TerrainConfig{});
         const auto* terrain = m_world.GetTerrain();
 
         const float x = 10.0f;
         const float z = 5.0f;
         const float y = terrain->GetHeight(x, z);
         chicken1.GetTransform().SetPosition({x, y, z});
+        chicken1.GetTransform().SetScale(Vector3{0.3f, 0.3f, 0.3f});
         auto& collider = chicken1.GetColliderComponent();
 
         collider.localBounds = GetModelBoundingBox(*chicken);
@@ -56,7 +56,8 @@ namespace tfh {
         }
         m_cameraController.Update(deltaTime);
 
-        m_player.Update(deltaTime, m_cameraController.GetHorizontalForward(), m_cameraController.GetRight(), m_world.GetTerrain());
+        m_player.Update(deltaTime, m_cameraController.GetHorizontalForward(), m_cameraController.GetRight(), m_world);
+        m_playerColliding = m_world.CheckCollision(m_player.GetBounds());
 
         m_cameraController.SetPosition(m_player.GetEyePosition());
     }
@@ -68,6 +69,8 @@ namespace tfh {
                 m_renderer.Flush();
                 if(m_showDebugColliders){
                     m_world.DrawDebugColliders();
+
+                    DrawBoundingBox(m_player.GetBounds(), m_playerColliding ? RED : BLUE);
                 }
             m_renderer.EndScene();
 
@@ -79,6 +82,7 @@ namespace tfh {
             DrawText(TextFormat("Position Y: %.3f", m_player.GetPosition().y),10, 110, 20, WHITE);
             DrawText(TextFormat("Velocity Y: %.3f", m_player.GetVelocity().y),10, 135, 20, WHITE);
             DrawText(TextFormat("Grounded: %s", m_player.IsGrounded() ? "true" : "false"),10, 160, 20, WHITE);
+            DrawText(TextFormat("Collision: %s", m_playerColliding ? "true" : "false"), 10, 185, 20, m_playerColliding ? RED : BLUE);
         
         m_renderer.EndFrame();
 

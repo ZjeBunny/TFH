@@ -39,6 +39,7 @@ namespace tfh::world{
             [[nodiscard]] Terrain* GetTerrain() noexcept;
             [[nodiscard]] const Terrain* GetTerrain() const noexcept;
             void DrawDebugColliders() const;
+            [[nodiscard]] bool CheckCollision(const BoundingBox& bounds) const noexcept;
 
         private:
             entities::EntityID m_nextID{1};
